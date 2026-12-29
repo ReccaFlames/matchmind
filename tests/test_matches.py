@@ -127,7 +127,8 @@ def test_unreachable_api() -> None:
         raise httpx2.ConnectError("connection refused", request=request)
 
     assert run(handler) == ToolError(
-        error="api_unreachable", detail="connection refused"
+        error="api_unreachable",
+        detail="Could not reach the match API. Try again later.",
     )
 
 
@@ -135,8 +136,10 @@ def test_unreachable_api() -> None:
 def test_invalid_response(body: str) -> None:
     result = run(lambda _: httpx2.Response(200, text=body))
 
-    assert isinstance(result, ToolError)
-    assert result.error == "invalid_response"
+    assert result == ToolError(
+        error="invalid_response",
+        detail="The match API returned data in an unexpected format.",
+    )
 
 
 def test_missing_api_key(monkeypatch: pytest.MonkeyPatch) -> None:

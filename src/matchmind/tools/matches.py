@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime
 from enum import StrEnum
 
@@ -7,6 +8,8 @@ from pydantic import BaseModel, Field
 from matchmind.config import Settings
 
 BASE_URL = "https://football.whistleprint.dev/api/v1"
+
+logger = logging.getLogger(__name__)
 
 
 class MatchOrder(StrEnum):
@@ -114,11 +117,18 @@ def list_matches(
     except httpx2.HTTPStatusError as exc:
         return ToolError(error="api_error", detail=_describe_error(exc.response))
     except httpx2.HTTPError as exc:
+        # Type only: the message can quote request headers, including the key.
+        logger.warning("Match API request failed: %s", type(exc).__name__)
         return ToolError(
-            error="api_unreachable", detail=str(exc) or type(exc).__name__
+            error="api_unreachable",
+            detail="Could not reach the match API. Try again later.",
         )
     except ValueError as exc:  # includes pydantic.ValidationError
-        return ToolError(error="invalid_response", detail=str(exc))
+        logger.warning("Match API returned an unexpected response: %s", exc)
+        return ToolError(
+            error="invalid_response",
+            detail="The match API returned data in an unexpected format.",
+        )
     finally:
         if owns_client:
             client.close()
