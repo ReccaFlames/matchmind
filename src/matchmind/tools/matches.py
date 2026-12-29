@@ -17,6 +17,12 @@ class MatchOrder(StrEnum):
     DESC = "desc"
 
 
+class MatchStatus(StrEnum):
+    FINISHED = "finished"
+    SCHEDULED = "scheduled"
+    INACTIVE = "inactive"
+
+
 class ListMatchesInput(BaseModel):
     """List football matches from whistleprint.dev."""
 
@@ -26,6 +32,22 @@ class ListMatchesInput(BaseModel):
         description=(
             "Season in the competition's format: '2026-2027' (split) "
             "or '2026' (calendar year)."
+        ),
+    )
+    team: str | None = Field(
+        default=None,
+        description=(
+            "Only matches of this team, home or away. A full slug, e.g. "
+            "'arsenal-fc', matches exactly that team; other text, e.g. 'arsenal', "
+            "matches any team whose name or slug contains it. Omit for all teams."
+        ),
+    )
+    status: MatchStatus | None = Field(
+        default=None,
+        description=(
+            "Only matches with this status: 'finished' for results, 'scheduled' for "
+            "upcoming fixtures, 'inactive' for postponed, suspended or cancelled "
+            "matches. Omit for all statuses."
         ),
     )
     order: MatchOrder = Field(
@@ -42,7 +64,7 @@ class ListMatchesInput(BaseModel):
         default=None,
         description=(
             "next_cursor from the previous result, to get the next page. "
-            "Repeat the same competition, season and order."
+            "Repeat the same filters and order."
         ),
     )
 
@@ -93,7 +115,7 @@ def list_matches(
     params: ListMatchesInput,
     client: httpx2.Client | None = None,
 ) -> ListMatchesOutput | ToolError:
-    """Fetch matches for a competition and season.
+    """Fetch matches for a competition and season, optionally by team and status.
 
     Returns a typed error instead of raising, so an agent can react
     to API failures in-band.

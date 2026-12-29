@@ -81,6 +81,29 @@ def test_sends_request_and_parses_matches() -> None:
     }
 
 
+def test_sends_team_and_status() -> None:
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        assert request.url.params["team"] == "arsenal-fc"
+        assert request.url.params["status"] == "finished"
+        return matches_response()
+
+    params = ListMatchesInput(
+        competition="premier-league",
+        season="2026-2027",
+        team="arsenal-fc",
+        status="finished",
+    )
+
+    assert run(handler, params) == ListMatchesOutput(matches=[])
+
+
+def test_rejects_unknown_status() -> None:
+    with pytest.raises(ValidationError):
+        ListMatchesInput(
+            competition="premier-league", season="2026-2027", status="live"
+        )
+
+
 def test_sends_cursor() -> None:
     def handler(request: httpx2.Request) -> httpx2.Response:
         assert request.url.params["cursor"] == "abc"

@@ -38,7 +38,7 @@ pattern to follow.
   `"45+4"`.
 - Seasons are `2026-2027` or `2026`, depending on the competition.
 - For the next page, send `next_cursor` back as `cursor` with the same filters.
-- `/matches` can also filter by team, status, round, stage and date range.
+- `/matches` can also filter by round, stage and date range.
   `list_matches` doesn't expose these yet.
 
 ## HTTP client
