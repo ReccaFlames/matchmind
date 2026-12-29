@@ -19,6 +19,69 @@ actually works.
   for correctness, citation faithfulness and tool-selection accuracy,
   with latency and cost per query published alongside.
 
+## Getting started
+
+You need [uv](https://docs.astral.sh/uv/); it installs Python 3.13 if you
+don't have it. Run all commands from the repo root.
+
+```sh
+uv sync                 # install everything into .venv
+cp -n .env.example .env # then set WHISTLEPRINT_API_KEY in .env
+```
+
+`.env` is ignored by git. An exported environment variable takes precedence
+over the value in `.env`.
+
+### Run the app
+
+```sh
+uv run uvicorn matchmind.main:app --reload
+```
+
+- Health check: <http://127.0.0.1:8000/health>
+- API docs: <http://127.0.0.1:8000/docs>
+
+If port 8000 is taken, add `--port 8001`.
+
+### Run the tests
+
+```sh
+uv run pytest           # all tests
+uv run pytest -k health # only tests matching a name
+```
+
+Tests use mocked responses, so they need neither an API key nor a running
+server. GitHub Actions runs them on every push and pull request.
+
+### Try the matches tool
+
+This calls the live API and needs a real key:
+
+```sh
+uv run python -c "
+from matchmind.tools.matches import ListMatchesInput, list_matches
+print(list_matches(ListMatchesInput(competition='premier-league', season='2026-2027', limit=5)))"
+```
+
+### Add a dependency
+
+```sh
+uv add <package>        # needed by the app
+uv add --dev <package>  # needed only for development
+```
+
+Commit both `pyproject.toml` and `uv.lock`; CI fails if they don't match.
+
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `src/matchmind/main.py` | FastAPI app |
+| `src/matchmind/config.py` | Settings, read from the environment and `.env` |
+| `src/matchmind/tools/` | Typed tools for the agent |
+| `tests/` | Tests |
+| `docs/tools.md` | How tools are designed, and how to add one |
+
 ## Status
 
 Week 1: repo, FastAPI skeleton, first typed tool. Live demo planned
