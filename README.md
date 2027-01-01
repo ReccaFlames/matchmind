@@ -98,6 +98,8 @@ Commit both `pyproject.toml` and `uv.lock`; CI fails if they don't match.
 
 Week 1: repo, FastAPI skeleton, first typed tool. Live demo planned
 mid-January 2027, portfolio-ready mid-February.
+- Corpus v1 landed: 4 Wikipedia season pages (Ekstraklasa pl, Premier League en)
+  ingested to `corpus/raw/documents.jsonl` with CC BY-SA attribution.
 
 ## Stack
 
