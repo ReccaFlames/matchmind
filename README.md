@@ -63,6 +63,16 @@ from matchmind.tools.matches import ListMatchesInput, list_matches
 print(list_matches(ListMatchesInput(competition='premier-league', season='2026-2027', limit=5)))"
 ```
 
+### Build the corpus
+
+```sh
+uv run python -m matchmind.ingest
+```
+
+Fetches every page in `corpus/sources.yaml` from Wikipedia as plain text and
+writes `corpus/raw/documents.jsonl`, replacing the previous file. No API key
+needed. Wikipedia's plain text leaves out tables, such as standings and results.
+
 ### Add a dependency
 
 ```sh
@@ -79,6 +89,8 @@ Commit both `pyproject.toml` and `uv.lock`; CI fails if they don't match.
 | `src/matchmind/main.py` | FastAPI app |
 | `src/matchmind/config.py` | Settings, read from the environment and `.env` |
 | `src/matchmind/tools/` | Typed tools for the agent |
+| `src/matchmind/ingest.py` | Builds the corpus from Wikipedia |
+| `corpus/sources.yaml` | Pages in the corpus, with their licence |
 | `tests/` | Tests |
 | `docs/tools.md` | How tools are designed, and how to add one |
 
